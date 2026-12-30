@@ -1,151 +1,136 @@
-# System blueprint
+# The Woolbit blueprint
 
-[Project home](../README.md) · [Operations](operations.md) · [Workspaces](experience.md) · [Roadmap](roadmap.md)
+[Vision](../README.md) · [Example plan](../examples/new-laptop.json) · [Offline walkthrough](walkthrough.html)
 
-**Design draft 0.1** · These are proposed boundaries and defaults. The repository currently contains design material.
+Woolbit should be useful the day one person starts taking support calls. Years later, the same system could be running a service desk, dispatching technicians, coordinating freelancers, and building the software those customers depend on.
 
-## 1. Start with the service relationship
+The ideas here describe where we want to take it. The language choices, storage layout, interfaces, and order of development are starting recommendations.
 
-A service provider needs to know **who asked, what is covered, what changed, who allowed it, and what is still owed**. The customer, the machine, and the person doing the work each have a history of their own. A work item connects them for the duration of a request.
+## The record that connects the business
 
-- A **workspace** is the operator's private administrative boundary. A solo operator starts with one workspace and an internal account for their own equipment and projects.
-- An **account** is an internal team or a customer organization served by that workspace. It owns sites, service agreements, contacts, and assets. Customer access is restricted to explicitly shared records within that account.
-- A **person** can be a contact, employee, or contractor. A login is a separate identity. Memberships, assignments, and expiring grants explain what that identity can do for each account.
-- A **work item** is a request, incident, scheduled task, change, project issue, or visit. One item can involve multiple people and assets. Related items keep their own owner, permissions, and resolution.
-- A **plan** describes specific work. A **run** records an attempt. **Evidence** records an observation. A completed run can still leave a customer request unresolved.
+A customer has people, sites, equipment, services, agreements, and a history. A piece of work connects the right parts of that history for as long as the job needs them.
 
-For example, one provider can serve two studios that both have a laptop named “Front Desk.” Store two device identities under two accounts. A hostname helps someone search. It never decides which laptop receives a change.
-
-## 2. Connect the product through records
-
-| Area | Records it owns | Connection to the rest of the business |
-| --- | --- | --- |
-| Customer relationships | Account, contact, site, opportunity, quote, agreement, coverage window | A won quote becomes a service agreement and onboarding work. The agreement supplies response targets, rates, included services, and approval thresholds. |
-| Service desk | Intake, ticket, assignment, conversation, visit, escalation | Email, portal, phone notes, monitoring, and scheduled maintenance enter the same queue. One request can produce several linked changes. |
-| Equipment and services | Asset, device enrollment, assigned user, component, software, warranty, service dependency | An asset exists before installation and survives a reinstall. Printers, network equipment, cloud resources, and subscriptions can have records without an agent. |
-| Monitoring | Check definition, observation, alert, maintenance window, incident | A repeated failure updates one incident. Recovery adds evidence. The service owner decides which incidents require customer notice. |
-| Operations | Capability, plan revision, policy decision, consent, approval, run, verification | Every change can be traced to a request or a scheduled policy and its affected assets. |
-| Knowledge | Fact, source, revision, procedure, customer publication | Verified facts feed the next call. An editor promotes a suggested fix into a reusable procedure. |
-| Workforce | Engagement, skill, shift, availability, assignment, time entry, expense | Dispatch matches availability, location, skills, and customer access. Contractors see assigned work for the duration of an engagement. |
-| Finance | Rate version, allowance, charge, invoice, adjustment, payment, payout record | Approved time and materials consume allowances or become draft charges. Worker cost and customer price have separate visibility. |
-| Engineering | Project, repository link, issue, change, build, artifact, environment, deployment | An incident can point to the exact release that introduced it and the build that fixed it. |
-
-Keep these as modules in **one server and one transactional database** initially. Each module owns its writes. Other modules call its operations or consume published events. Split out a process for a privilege boundary or measured workload. A new business feature by itself doesn't require a new service.
-
-### Relationships to preserve
+A laptop is a good example. It may exist as an order before it has a serial number. A technician receives it, an employee uses it, someone reinstalls the operating system, and two years later it goes to another employee. The physical laptop keeps its history. Each software enrollment and each assignment has its own dates and permissions.
 
 ```mermaid
 flowchart LR
-    Account --> Site --> Asset
-    Account --> Agreement
-    Account --> Ticket
-    Asset --> Enrollment
+    Customer --> Site --> Device
+    Device --> Enrollment
+    Customer --> Ticket
+    Ticket --> Device
     Ticket --> Plan --> Run --> Evidence
+    Evidence --> History
     Ticket --> Assignment --> Time
-    Time --> Charge
-    Agreement --> Charge --> Invoice
-    Evidence --> Fact --> Wiki
-    Ticket --> Issue --> Build --> Deployment
+    Customer --> Agreement
+    Agreement --> Charge
+    Time --> Charge --> Invoice
+    Ticket --> Issue --> Build --> Release
 ```
 
-The arrows trace useful lookups. Use link tables for many-to-many relationships, including work item to asset, work item to person, and evidence to fact. Each link must stay within its authorized scope. A shared provider runbook can be referenced through an explicit publication, without exposing its source account.
+The same idea works for a branch office outage, an employee leaving, a cloud migration, a license renewal, or a contractor replacing a failed switch. A vendor confirmation, an onsite handover, or a service health check can be just as useful as a device report.
 
-## 3. Design the API before the screens
+## What the AI does and what the computer does
+
+The **AI assistant** understands the request, looks up permitted history, compares observations with the customer's procedures, and proposes the next action. The **device agent** is a small installed program that knows exactly which operations this computer supports and which ones the owner has enabled.
+
+Both talk to one central API. A person, a scheduled rule, and an assistant can all ask for the same operation. The API knows who is asking, which customer and device are involved, and what authority was delegated. The computer also checks its local permissions before doing the work.
+
+### A plan someone can actually review
+
+| Moment | What happens on Maya’s laptop |
+| --- | --- |
+| Observe | The enrolled device reports that Studio Backup is missing. The observation includes its source and time. |
+| Propose | The assistant finds Alder Studio’s setup procedure and drafts an install of version 4.2.1, followed by two checks. |
+| Preview | Jo sees the laptop, expected disruption, labor limit, and when permission expires. Sam can inspect the exact steps. |
+| Decide | Jo approves that revision. Changing the target, software release, or price limit would reopen the decision. |
+| Run | The device confirms its enrollment and current state, installs the approved package, and reports what happened. |
+| Verify | A fresh version check confirms installation. A separate backup result confirms the requested outcome. |
+| Follow up | The ticket, device history, customer update, time entry, and proposed wiki change all point back to that work. |
+
+**Deterministic here means the same recorded inputs and the same approved plan produce the same decisions.** The AI may suggest a different plan tomorrow. A machine can change while it's offline. Saving the revision, permissions, observations, timestamps, and results makes each decision explainable without asking the model to recreate it.
+
+For example, a laptop that reconnects with a different enrollment would pause for confirmation. An installer that loses contact halfway through would leave an uncertain result until the machine reports its actual state. A repeated email or receipt would refer back to the original job, keeping the ticket and charge unique.
+
+[The sample plan](../examples/new-laptop.json) shows that separation in data. The [walkthrough](walkthrough.html) illustrates how it appears to different people.
+
+## What a machine can participate in
+
+One installation could expose several independent capabilities. A customer might enable inventory and attended support. A company workstation could also run scheduled maintenance. A developer might contribute spare build capacity while leaving remote control off.
+
+| Capability | What it could look like |
+| --- | --- |
+| Inventory and monitoring | Hardware, OS, approved software, disk space, service health, update status and the last time each value was confirmed |
+| Diagnostics | A named protection scan, a check of an approved Windows Registry setting, or the equivalent platform-specific check |
+| Maintenance | A pinned software install, patch window, or cleanup preview showing eligible cache categories and estimated space savings |
+| Remote support | A visible request tied to a ticket and technician, with local acceptance, a stop control, and separate choices for viewing, input and file transfer |
+| Shared builds | A separate worker with limits on allowed projects, CPU, memory, disk, network, battery use and availability |
+
+A plugin could add a new check or integrate a vendor tool. Its description would tell the API what it reads, what it changes, which platforms it supports, and what a successful result looks like. An isolated plugin process with a narrow set of permissions would keep a printer integration from acquiring general control of a workstation.
+
+One useful automation would turn repeated low-space readings into a single incident. The assistant could compare earlier cleanups, propose cache categories, and estimate the space recoverable. A fresh measurement would show what was actually freed. If the machine stopped reporting, its health would be marked unknown.
+
+## Memory that survives a handoff
+
+A technician picking up a call should see a short history with sources. A customer's report, a machine observation, an AI hypothesis, and a confirmed fix each carry a different level of certainty.
+
+For Maya, the history might say *Studio Backup 4.2.1 was installed Friday. Its first backup completed at 09:16 UTC. Restore testing is still outstanding.* Each statement links to the ticket or observation behind it. A current health check answers whether backups are still working today.
+
+The assistant could suggest an edit to Alder Studio’s onboarding page after the call. An editor could also turn a useful discovery into a general procedure after removing customer details. Internal notes, customer-facing guidance, and reusable procedures have different audiences.
+
+## What people see
+
+The main screen should make the next decision obvious. A technician sees work that needs attention. A customer sees what happened, what it costs, and anything waiting for their approval. An engineer sees the release connected to an incident.
+
+People could start with a role-based layout and personalize it with widgets. A solo operator might pin today’s jobs, unhealthy devices, and unbilled hours. A dispatcher might want a schedule, travel times, skills, and response deadlines. A freelancer might need only this week's assignments, permitted procedures, and their own hours.
+
+The API would filter the underlying records for each audience, including search results, notifications, exports, live updates, and AI context. A contractor’s access could expire at handoff while the customer keeps their service history.
+
+For web and native clients, the idea is a quiet timeline with expandable details, smooth transitions, visible progress, and an easy way to stop active work. The layout should hold its place as updates arrive. Keyboard navigation, larger text, and reduced motion belong in that same experience.
+
+## Hours, billing, and payments
+
+A technician could start a timer or confirm suggested time after a call. A scan running overnight has a machine duration of its own. Work history comes from assignments, visible timers, and service activity, without hidden employee surveillance.
+
+For Maya’s setup, 18 approved minutes at $120 an hour would create a $36 draft line. A prepaid agreement might consume 18 included minutes instead. Parts, travel, recurring fees, discounts, and contractor costs could all refer to the same job, with separate visibility for internal cost and customer price.
+
+Woolbit would own the quote, service agreement, invoice, and payment history. Stripe or another provider could handle payment collection. Verified payment events would update the account, including partial payments, refunds, and disputes. [Stripe’s webhook documentation](https://docs.stripe.com/webhooks) describes the delivery behavior behind this recommendation.
+
+## Software development and shared infrastructure
+
+A support incident could become a private engineering issue linked to the customer ticket. From there, the team could follow a change through a repository, a versioned development environment, a build, staging, and production. The customer would see the fix and the verification relevant to them.
+
+For shared CI, a teammate might volunteer four cores while their laptop is plugged in and idle. A separate worker could run a trusted project in a disposable environment with no access to personal files, support credentials, or the host desktop. A dedicated pool would handle untrusted contributions. [GitHub’s discussion of self-hosted runners](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners) explains why that separation matters.
+
+## Recommended technical foundation
+
+The motivation for going low-level is control. We want to understand what a machine is doing, why a decision was made, how much an operation costs, and where a failure occurred. Keeping each part small and explicit also gives AI a more useful way to help build and inspect the system.
 
 ```mermaid
 flowchart TB
-    People["Web, native and CLI clients"] --> API["Central API and policy checks"]
-    AI["AI assistant with delegated access"] --> API
-    Integrations["Verified provider events"] --> API
-    API --> Domain["C business modules"]
-    Domain --> PG[("PostgreSQL")]
-    Domain --> Blobs["Private evidence storage"]
-    PG --> Outbox["Durable work and delivery queue"]
-    Outbox --> Workers["Notification and provider adapters"]
-    Devices["Enrolled C device agents"] <-->|"Outbound authenticated sessions"| API
-    Runners["Isolated build workers"] <-->|"Separate identity and job queue"| API
+    Clients["Web, native and CLI"] --> API["Central API and permissions"]
+    AI["AI assistants"] --> API
+    Devices["C device agents"] <--> API
+    CI["Isolated build workers"] <--> API
+    API --> Core["Service and business modules"]
+    Core --> DB[("PostgreSQL")]
+    Core --> Files["Private evidence storage"]
+    Core --> Providers["Mail, payments and integrations"]
 ```
 
-**Central means one authority for operations.** A scheduler, a phone, a model, and an integration all use the same validation, permissions, and audit rules. Internal callers may invoke the same C handlers in process. Bulk artifacts and approved screen streams use bounded data channels with purpose-specific grants. The API still owns session setup, scope, expiry, and termination.
-
-### A small operation catalog
-
-Every operation publishes a name, version, input and output schema, required grants, effect, possible errors, evidence needs, and retry rules. Give software paginated queries, typed decisions, and resumable updates. The UI uses that information to show impact in ordinary language.
-
-| Proposed interface | Meaning |
-| --- | --- |
-| `GET /v1/capabilities?device_id=…` | Return the intersection of available versions, local settings, and the caller's grants. |
-| `POST /v1/intakes` | Deduplicate the source event. Resolve an account or put ambiguous intake in a restricted review queue. |
-| `POST /v1/work-items/{id}/plans` | Save a proposed revision including targets, evidence references, and success conditions. |
-| `POST /v1/plans/{id}/preview` | Resolve dependencies and show expected effects, missing evidence, required decisions, and cost bounds. No device changes. |
-| `POST /v1/plans/{id}/decisions` | Record an authorized person's approval or refusal of the exact revision. |
-| `POST /v1/plans/{id}/runs` | Recheck current conditions, reserve a run, and queue eligible work. |
-| `POST /v1/runs/{id}/cancel` | Request a safe stop. Report what already happened and what still needs verification. |
-| `GET /v1/work-items/{id}/events?after=…` | Resume a filtered timeline using an opaque cursor. Offer streaming updates and a polling fallback. |
-
-An authenticated principal determines the available workspace and account scopes. Treat submitted IDs as references to check. Require a request key on mutations and an expected revision for edits. Repeating an identical request returns the original result. Reusing a key with different input returns a conflict. Return stable error codes such as `approval_required`, `stale_evidence`, and `unsupported_capability` alongside a useful next action.
-
-### Persistence and delivery
-
-1. **Server database** — PostgreSQL holds current records, decisions, audit entries, and a transactional outbox. Commit the business change, its event, and any delivery intent together. Use explicit SQL, reviewed migrations, scoped foreign keys, and unique constraints for deduplication.
-2. **Account isolation** — Apply policy in the handler and row security in the database. Keep application roles separate from owners, superusers, and roles that bypass row security. Set scope inside each transaction, including pooled connections and background jobs. Test with real restricted roles. See [PostgreSQL row security](https://www.postgresql.org/docs/current/ddl-rowsecurity.html).
-3. **Device journal** — Use [SQLite transactions](https://www.sqlite.org/transactional.html) for bounded local state, run checkpoints, and unsent receipts. Keep private keys in the platform keystore. An offline cache has no authority to create a new grant.
-4. **Evidence** — Start with private file storage behind an adapter. Keep metadata, digest, size, sensitivity, provenance, and retention in SQL. Add object storage as needed. Do not expose permanent download URLs.
-5. **Delivery** — Workers lease outbox rows. Each consumer records processed IDs. A notification intent can be unique even when an email provider's response is lost. Reconcile uncertain outcomes before sending again. No claim of exactly-once execution across systems.
-
-Every event carries a workspace, account scope, event ID, subject and revision, actor and delegation, timestamp, correlation ID, cause, type version, and visibility. Keep large or sensitive payloads in separately retained evidence. A customer timeline is built from explicitly publishable fields. Search results, activity counts, streams, exports, and assistant context obey the same restrictions.
-
-## 4. Decide what to build ourselves
-
-| Layer | Project owns | Deliberate dependencies |
+| Area | Starting recommendation | Why |
 | --- | --- | --- |
-| Core and server | C17 modules, state transitions, policy evaluation, API handlers, scheduling, SQL, migrations | Standard C, OS facilities, maintained HTTP/TLS and parsing libraries, PostgreSQL client |
-| Device | C service, local permission checks, journal, capability dispatch, update policy, evidence normalization | OS management and consent APIs, keystores, SQLite, vetted signing and transport libraries |
-| Web | Semantic HTML, CSS, ES modules, components, accessibility, navigation and live updates | Browser APIs, no frontend application framework or mandatory bundler |
-| Native | Shared C client contracts and state, small per-platform shells, device status and consent surfaces | Native controls, accessibility, notifications, media and input APIs. Use the platform language at the boundary where required. |
-| Providers | Mapping, reconciliation, retry, redaction, and testing | Identity providers, mail delivery, payment processors, remote media codecs, optional model providers |
-| Build and test | Small targets, fixtures, deterministic clocks, simulated adapters, acceptance tests | Existing compilers, linkers, debuggers, sanitizers, fuzzers and platform SDKs |
+| Core and control | Portable C17, explicit data structures, small modules, and direct OS interfaces | The business logic stays inspectable and portable. C++ could cover an SDK that requires it. There’s no obvious need for a Rust toolchain at the start. |
+| Server | One self-hosted application with a versioned API and background work queue | A small team can operate it. Features can have separate ownership without a service for every feature. |
+| Data | PostgreSQL and explicit SQL for shared records, SQLite for device checkpoints, private storage for large evidence | Shared business changes can commit together. A disconnected device can remember unfinished work. |
+| Networking | Authenticated outbound device connections, structured operations, resumable progress updates | A device can reconnect, reconcile an interrupted job, and pick up current permissions. |
+| Web | Custom HTML, CSS, and JavaScript using browser APIs | Direct control over interaction, performance, accessibility and animation without an application framework. |
+| Native | Shared C logic and thin platform-specific clients for Windows, macOS, Linux, iOS and Android | Each platform can use its own UI, consent, notification, and accessibility facilities. Available device operations will vary by OS. |
+| Outside dependencies | Maintained libraries for secure transport, identity, signing, parsers and media. Existing providers for email, models and payments. | The work worth owning is how IT service happens. Established infrastructure leaves more time for that. |
 
-Use C++ only behind a narrow C interface where an SDK requires it. No Rust toolchain is planned for the baseline. Reconsider a language or library when a concrete security, portability, or maintenance issue justifies it. Never write a custom cipher, TLS stack, password scheme, card vault, or media codec for the sake of reducing a dependency count.
+## Where we’d start
 
-Start with a self-hosted server, one database, private evidence storage, and a worker mode of the same server binary. Basic ticketing and manual plans must work without an AI provider, payment provider, or hosted control service. Set restore targets, test recovery with pending jobs, and expose queue age, device freshness, failed checks, and delivery errors before operating a live service.
+The smallest useful experiment is one support call from beginning to end. A C program could replay the laptop example with a simulated device and a fixed clock. A technician and an AI assistant could each propose the work. We could then compare the missing details, corrections, time saved, and evidence behind the result.
 
-## 5. Carry the design into adjacent work
+A natural next step would be a real ticket and customer timeline with a read-only device connection. Once that works, one approved install with independent verification would show how well the design holds up on a real machine.
 
-### Service work beyond laptops
-
-An asset can be a physical item, an account in a cloud service, a software entitlement, or a service with several dependencies. Track the owner, site, vendor, renewal, support contact, and last verification where applicable. Choose an evidence source appropriate to the work.
-
-| Request | How it enters the system | Evidence that closes it |
-| --- | --- | --- |
-| Replace a failed switch | One site outage linked to the affected services, equipment, warranty and vendor case | Technician handover, replacement serial number and recovery checks from the affected site |
-| Offboard an employee | A dated request from an authorized manager, split into identity, license, equipment and data handover tasks | Provider confirmations, asset receipt, documented exceptions and manager review |
-| Restore a shared folder | A customer-approved recovery request tied to a backup job and recovery point | Restore into an approved destination and confirmation by the data owner |
-| Renew a software contract | A renewal reminder with seat use, quote, owner and budget | Approval, vendor confirmation, reconciled seats and next renewal date |
-| Complete an onsite visit | Dispatch assigns a technician with a visit window and any required parts | Technician notes, parts used, confirmed time and customer acceptance |
-
-Model these as linked tasks with explicit owners and deadlines. Human confirmations and provider receipts can satisfy a step even when there is no device agent. A service-level clock uses the agreement’s timezone, business calendar, pause conditions, and escalation path. Distinguish the first response from resolution.
-
-### Monitoring and automation
-
-A check defines its source, units, schedule, allowed fields, freshness, and retention. Store health samples separately from workflow events. Roll up old samples and preserve incident evidence under its own policy. A missing report becomes **unknown**. Show the last good observation and when it expired.
-
-For example, a managed workstation policy could turn three low-space samples in 15 minutes into one incident keyed by account, device, and rule. Suppress repeated alerts during the maintenance window. Offer a preview of removable application caches by category and size. A separately approved cleanup is followed by a fresh measurement. Two healthy readings clear the alert. The ticket remains open if a promised follow-up is outstanding.
-
-A scheduled rule has an owner, exact scope, version, run budget, cooldown, expiration, and stop switch. Evaluate it under a restricted service identity. Prevent loops by tracing the initiating event and limiting depth and fan-out. Start new rules in observation mode.
-
-### Shared development and operations
-
-An engineer can link a support incident to a private issue. The issue references a commit, a pinned build definition, required tools, and an environment version. An immutable artifact and test receipt follow it to staging. Production promotion requires its own grant, release evidence, and a rollback target. Publish only the relevant outcome to the originating customer.
-
-A teammate can volunteer capacity with CPU, memory, disk, network, battery, schedule, and idle limits. Use a dedicated worker identity and disposable isolated environment per job. Keep personal files, credentials, device-management capabilities, and other workspaces out. Restrict laptop pools to explicitly trusted projects. Send untrusted contributions to a separate hardened pool. If isolation is unavailable, decline the job. The [GitHub Actions security guidance on self-hosted runners](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners) illustrates the risk of sharing persistent hosts.
-
-### Time and money
-
-Track human time, unattended machine duration, and provider costs separately. A worker confirms time, a reviewer checks billability, and finance issues the invoice. Keep currency, integer minor units, rates, rounding rules, allowances, and the agreement revision on each charge. Consume a given source entry once. Record later corrections as adjustments. Keep contractor payouts separate from customer receivables.
-
-Use provider-hosted payment collection. A Stripe adapter and later alternatives translate verified provider events to local payment attempts, settlements, failures, refunds, and disputes. Check the provider account, invoice reference, currency and amount. Deduplicate deliveries and reconcile missed or out-of-order updates against provider state. Browser redirects are insufficient evidence of payment. See [Stripe's webhook delivery guidance](https://docs.stripe.com/webhooks#event-delivery-behaviors).
-
-## 6. Keep the first build small
-
-Prove the [new-laptop case](../examples/README.md) through a simulated device before granting software control of a real one. The [roadmap](roadmap.md) separates replay, real inventory, managed changes, and later remote access. Each step has a test that can fail.
+That first case touches the CRM, permissions, device management, customer communication, memory, and billing. It gives us a way to learn which parts of the larger idea earn their complexity.
