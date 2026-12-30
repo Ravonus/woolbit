@@ -1,0 +1,146 @@
+{
+  "schema": "woolbit.example/0.1",
+  "fictional": true,
+  "scope": {
+    "workspace_id": "ws_demo",
+    "account_id": "acct_alder",
+    "account_name": "Alder Studio",
+    "work_item_id": "T-1042",
+    "asset_id": "AS-042",
+    "enrollment_id": "enr_17"
+  },
+  "request": {
+    "intake_id": "call_82",
+    "summary": "Prepare Maya's laptop and confirm a successful first backup.",
+    "technician": "person_sam",
+    "customer_approver": "person_jo",
+    "procedure": "alder.onboarding@3",
+    "policy": "alder.maintenance@7",
+    "agreement": "alder.support@2"
+  },
+  "observations": [
+    {
+      "id": "obs_31",
+      "at": "2030-04-05T09:04:00Z",
+      "source": "enr_17",
+      "capability": "inventory.software.read@1",
+      "software_id": "demo.studio-backup",
+      "present": false
+    }
+  ],
+  "plan": {
+    "id": "P-72",
+    "revision": 1,
+    "proposed_by": "assistant_intake",
+    "on_behalf_of": "person_sam",
+    "evidence": ["obs_31"],
+    "window": {
+      "start": "2030-04-05T09:05:00Z",
+      "end": "2030-04-05T09:30:00Z"
+    },
+    "preconditions": {
+      "enrollment_id": "enr_17",
+      "inventory_max_age_seconds": 300,
+      "local_profile": "managed_maintenance",
+      "backup_profile": "alder.standard@2",
+      "software_absent": "demo.studio-backup",
+      "current_permission_required": true
+    },
+    "review": {
+      "decision_required_from": "person_jo",
+      "currency": "USD",
+      "maximum_labor_minor": 4000,
+      "reboot_allowed": false,
+      "expected_interruption": "None expected",
+      "scope": "One laptop. Install the approved client and verify its first scheduled backup."
+    },
+    "steps": [
+      {
+        "id": "install",
+        "operation": "package.install@1",
+        "after": [],
+        "input": {
+          "catalog_release": "demo.studio-backup@4.2.1",
+          "artifact_ref": "fixture_artifact_42"
+        },
+        "timeout_seconds": 180,
+        "retry": "reconcile_first"
+      },
+      {
+        "id": "version",
+        "operation": "inventory.software.read@1",
+        "after": ["install"],
+        "input": {"software_id": "demo.studio-backup"},
+        "expect": {"present": true, "version": "4.2.1"},
+        "timeout_seconds": 30,
+        "retry": "bounded_read"
+      },
+      {
+        "id": "backup",
+        "operation": "backup.status.read@1",
+        "after": ["version"],
+        "input": {"profile": "alder.standard@2"},
+        "expect": {"result": "succeeded", "started_after_step": "install"},
+        "timeout_seconds": 900,
+        "retry": "bounded_read"
+      }
+    ],
+    "recovery": "Stop on mismatch or uncertainty. Preserve prior evidence and request review. No automatic uninstall.",
+    "requires_all_steps": true
+  },
+  "happy_path": {
+    "decision": {
+      "plan_id": "P-72",
+      "revision": 1,
+      "actor": "person_jo",
+      "value": "approved",
+      "at": "2030-04-05T09:06:00Z",
+      "expires_at": "2030-04-05T09:30:00Z"
+    },
+    "run_id": "run_93",
+    "preflight_at": "2030-04-05T09:07:00Z",
+    "receipts": [
+      {
+        "id": "ev_81",
+        "step": "install",
+        "source": "enr_17",
+        "at": "2030-04-05T09:08:00Z",
+        "outcome": "completed"
+      },
+      {
+        "id": "ev_82",
+        "step": "version",
+        "source": "enr_17",
+        "at": "2030-04-05T09:09:00Z",
+        "present": true,
+        "version": "4.2.1"
+      },
+      {
+        "id": "ev_83",
+        "step": "backup",
+        "source": "enr_17",
+        "profile": "alder.standard@2",
+        "started_at": "2030-04-05T09:10:00Z",
+        "at": "2030-04-05T09:16:00Z",
+        "result": "succeeded"
+      }
+    ],
+    "time_entry": {
+      "id": "time_28",
+      "worker": "person_sam",
+      "confirmed_minutes": 18,
+      "hourly_rate_minor": 12000,
+      "currency": "USD",
+      "review": "billable"
+    },
+    "expected": {
+      "run": "verified",
+      "ticket": "resolved",
+      "facts": ["version=4.2.1", "first_backup=succeeded"],
+      "customer_update": "Maya’s laptop is set up. Its first backup completed successfully at 09:16 UTC.",
+      "draft_charge_minor": 3600,
+      "invoice_issued": false,
+      "payment_collected": false
+    }
+  }
+}

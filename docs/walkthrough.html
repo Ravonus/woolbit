@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Woolbit · Maya’s new laptop</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#f5f6f8,#10131b);
+  --surface:light-dark(#fff,#191e29);
+  --subtle:light-dark(#f8f9fb,#202634);
+  --line:light-dark(#e0e4eb,#323a4a);
+  --ink:light-dark(#182033,#f1f3fb);
+  --second:light-dark(#596478,#afb9cc);
+  --accent:light-dark(#354fc6,#a3b4ff);
+  --highlight:light-dark(#edf1ff,#263255);
+  --done:light-dark(#127052,#7bddb9);
+  --good:light-dark(#e3f6ed,#153e35);
+  --hold:light-dark(#915006,#ffd296);
+  --amber:light-dark(#fff2db,#49301c);
+  --error:light-dark(#aa3643,#ffb4b4);
+  --rose:light-dark(#ffedef,#4b2934);
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,p,dl,dd,ol {margin:0}
+button,select {font:inherit;cursor:pointer;color:inherit}
+button,a,select {touch-action:manipulation}
+button {border:0;background:transparent;padding:0}
+:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+button,a {transition:color .14s,background-color .14s}
+svg {display:block;width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row {display:flex;align-items:center;gap:9px}
+.between {display:flex;align-items:center;justify-content:space-between;gap:18px}
+.wrap {max-width:1112px;padding:0 36px;margin:auto}
+header {background:var(--surface);border-bottom:1px solid var(--line)}
+header .wrap {min-height:68px}
+.brand {font-size:22px;font-weight:720;letter-spacing:-.8px;gap:10px}
+.brand img {display:block}
+.quiet {color:var(--second);font-size:13px}
+.intro {align-items:flex-end;margin:42px 0 26px}
+.crumb {color:var(--second);font-size:14px;font-weight:500;margin-bottom:8px}
+.crumb svg {width:14px;height:14px}
+.crumb span {font:13px var(--mono)}
+h1 {font-size:clamp(28px,3.2vw,38px);font-weight:660;line-height:1.18;letter-spacing:-.042em}
+.title {gap:15px;flex-wrap:wrap}
+#badge {display:inline-flex;align-items:center;gap:6px;border-radius:24px;font-size:13px;font-weight:600;padding:5px 11px;color:var(--done);background:var(--good)}
+#badge::before {content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#badge[data-kind="active"] {color:var(--accent);background:var(--highlight)}
+#badge[data-kind="hold"] {color:var(--hold);background:var(--amber)}
+#badge[data-kind="fail"] {color:var(--error);background:var(--rose)}
+.field {display:grid;gap:6px;position:relative;min-width:213px;font-size:13px;font-weight:550;color:var(--second)}
+select {width:100%;font-size:14px;font-weight:500;padding:0 40px 0 14px;height:44px;appearance:none;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.field svg {position:absolute;bottom:13px;right:13px;pointer-events:none;width:16px}
+.panel {border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 4px 12px #14255304,0 1px 3px #14255304}
+.views {padding:0 27px;display:flex;align-items:stretch;gap:28px;border-bottom:1px solid var(--line)}
+.views button {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--second);font-size:14px;font-weight:525;min-height:61px;border-bottom:2px solid transparent}
+.views button:hover {color:var(--accent)}
+.views button[aria-pressed=true] {color:var(--accent);border-color:currentColor;font-weight:625}
+.content {display:grid;grid-template-columns:34% minmax(0,1fr)}
+.rail {padding:26px 18px 24px;border-right:1px solid var(--line)}
+.railTitle {padding:0 11px 16px}
+.railTitle h2 {font-size:15px;font-weight:610;letter-spacing:-.02em}
+.railTitle span {font:12px var(--mono);color:var(--second)}
+ol {padding:0;list-style:none}
+li {position:relative}
+li:not(:last-child)::after {content:"";position:absolute;top:calc(50% + 11px);left:20px;height:calc(100% - 22px);width:1px;background:var(--line);pointer-events:none}
+li button {display:grid;align-items:center;width:100%;grid-template-columns:20px minmax(0,1fr) auto;text-align:left;gap:12px;min-height:50px;padding:8px 11px;border-radius:8px;font-size:14px;font-weight:490}
+li button:hover {background:var(--subtle)}
+li button[aria-current=step] {background:var(--highlight);color:var(--accent);font-weight:620}
+li time {font:12px var(--mono);color:var(--second)}
+li button[aria-current=step] time {color:inherit}
+.node {width:19px;height:19px;display:grid;place-items:center;border-radius:50%;background:var(--subtle);color:var(--second)}
+.node svg {width:13px;height:13px;stroke-width:2.1}
+li button[aria-current=step] .node {color:var(--surface);background:var(--accent)}
+.mobile-event {display:none}
+.detail {padding:31px 38px 23px;min-width:0;display:flex;flex-direction:column}
+#story {flex:1;overflow-wrap:anywhere}
+#stamp {color:var(--accent);font-size:13px;font-weight:590;gap:7px}
+#stamp svg {width:16px;height:16px}
+#headline {font-size:26px;line-height:1.25;letter-spacing:-.035em;margin:11px 0 8px;font-weight:645}
+#desc {font-size:15px;color:var(--second);max-width:58ch;line-height:1.57}
+dl {margin:18px 0;font-size:14px}
+dl div {display:grid;grid-template-columns:minmax(115px,34%) 1fr;gap:9px;padding:8px 0;border-bottom:1px solid var(--line)}
+dl div:last-child {border:0}
+dt {color:var(--second)}
+dd {font-weight:515}
+aside {background:var(--subtle);border-radius:9px;padding:15px 17px;font-size:14px;line-height:1.5}
+aside strong {font-weight:600;display:block;margin-bottom:4px}
+aside p {color:var(--second)}
+.stepControls {margin-top:25px}
+.stepControls button {display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);font-size:13px;font-weight:560;border-radius:8px;min-height:37px;padding:0 13px}
+.stepControls button:hover:enabled {background:var(--subtle)}
+.stepControls button:disabled {cursor:default;opacity:.45}
+.stepControls button svg {width:15px;height:15px}
+#next {border-color:var(--accent);background:var(--accent);color:var(--surface)}
+#next:hover {background:color-mix(in srgb,var(--accent) 87%,var(--ink))}
+footer {margin:20px 0 32px}
+footer a {color:var(--accent);text-decoration:none;font-weight:550;white-space:nowrap}
+footer a:hover {text-decoration:underline}
+footer svg {width:15px;height:15px}
+@media (max-width:870px) {
+  .wrap {padding:0 22px}
+  .content {grid-template-columns:36% minmax(0,1fr)}
+  .detail {padding:26px 24px}
+  .rail {padding:22px 10px}
+  li button {gap:8px}
+}
+@media (max-width:740px) {
+  .wrap {padding:0 16px}
+  header .wrap {min-height:56px}
+  .brand {font-size:19px;gap:7px}
+  .brand img {width:34px;height:34px}
+  .intro {margin:26px 0 18px;align-items:stretch;flex-direction:column;gap:15px}
+  .title {gap:10px}
+  .field {font-size:12px;gap:4px;min-width:0}
+  .views {display:grid;grid-template-columns:repeat(3,1fr);padding:0 12px;gap:6px}
+  .views button {font-size:13px;min-height:51px}
+  .views svg {display:none}
+  .content {display:block}
+  .rail {display:none}
+  .mobile-event {display:grid;padding:16px 18px 0}
+  .mobile-event svg {right:31px}
+  .detail {padding:20px 18px}
+  #headline {font-size:23px}
+  .stepControls {gap:6px}
+  .stepControls button {min-height:44px;padding:0 10px;gap:4px}
+  footer.between {flex-direction:column;align-items:start;gap:10px}
+}
+@media (max-width:460px) {
+  .views button {font-size:12px}
+  .quiet {font-size:12px}
+  dl div {display:block}
+  dt {font-size:12px}
+  .stepControls button svg {display:none}
+  .stepControls button {font-size:12px}
+  .stepControls .row {gap:5px}
+  select {font-size:16px}
+}
+@media (prefers-reduced-motion:reduce) { button,a {transition:none} }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0">
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+<header>
+  <div class="wrap between">
+    <div class="brand row">
+      <img alt="" src="woolbit.svg" width="40" height="40">Woolbit
+    </div>
+    <span class="quiet row">Design walkthrough</span>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro between">
+    <div>
+      <div class="crumb row">Alder Studio <svg aria-hidden="true"><use href="#right"/></svg><span>T-1042</span></div>
+      <div class="row title"><h1>Maya’s new laptop</h1><span id="badge"></span></div>
+    </div>
+    <label class="field">Scenario
+      <select id="scenario">
+        <option value="verified">Backup verified</option>
+        <option value="declined">Approval declined</option>
+        <option value="changed">Enrollment changed</option>
+        <option value="failed">Backup failed</option>
+      </select>
+      <svg aria-hidden="true"><use href="#down"/></svg>
+    </label>
+  </div>
+  <section class="panel" aria-label="Ticket walkthrough">
+    <div class="views" role="group" aria-label="View as">
+      <button type="button" data-view="tech" aria-pressed="true">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-13 2 2-2 2m5 0h4"/></svg>Technician
+      </button>
+      <button type="button" data-view="customer" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg>Customer
+      </button>
+      <button type="button" data-view="ai" aria-pressed="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c.8 6.2 2.6 8.2 8 9-5.4.8-7.2 2.8-8 9-.8-6.2-2.6-8.2-8-9 5.4-.8 7.2-2.8 8-9ZM19 2v6m-3-3h6"/></svg>AI assistant
+      </button>
+    </div>
+    <div class="content">
+      <nav class="rail" aria-label="Service timeline">
+        <div class="between railTitle"><h2>Service timeline</h2><span>UTC</span></div>
+        <ol id="events"></ol>
+      </nav>
+      <label class="field mobile-event">Service timeline · UTC
+        <select id="eventPicker"></select>
+        <svg aria-hidden="true"><use href="#down"/></svg>
+      </label>
+      <article class="detail">
+        <div id="story" aria-live="polite" aria-atomic="true">
+          <div class="row" id="stamp"><svg aria-hidden="true"><use href="#clock"/></svg><span id="moment"></span></div>
+          <h2 id="headline"></h2>
+          <p id="desc"></p>
+          <dl id="facts"></dl>
+          <aside><strong id="noteTitle"></strong><p id="note"></p></aside>
+        </div>
+        <div class="between stepControls">
+          <span id="count" class="quiet"></span>
+          <div class="row">
+            <button type="button" id="back"><svg aria-hidden="true" style="transform:rotate(180deg)"><use href="#right"/></svg>Previous</button>
+            <button type="button" id="next"><span id="nextLabel">Next step</span><svg aria-hidden="true"><use href="#right"/></svg></button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <footer class="between quiet">
+    <span class="row"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 4 6v6q0 6 8 9 8-3 8-9V6Z"/><use href="#tick" transform="translate(5 5) scale(.58)"/></svg>Fictional data. No devices, emails or payments are connected.</span>
+    <a class="row" href="../examples/new-laptop.json">View example plan <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </footer>
+  <noscript>This offline walkthrough uses JavaScript. The same case is documented in the examples folder.</noscript>
+</main>
+<script>
+"use strict";
+// Each event has three curated views. This local illustration has no access control.
+function view(title, text, facts, heading, note) {
+  return {title, text, facts, heading, note};
+}
+const events = {
+  intake: {
+    time:"09:00", label:"Request received",
+    tech:view("Set up Maya’s laptop", "Sam records a call from Jo at Alder Studio. The existing agreement covers the backup profile. Technician time is billed by the minute.",
+      {"Source":"Phone note · call_82","Assigned to":"Sam","Procedure":"Alder onboarding · revision 3"},
+      "Call note","“Maya starts Monday. Can you set up her laptop and make sure backups work?”"),
+    customer:view("We received your request", "Alder Studio’s setup request is open. Sam is your technician.",
+      {"Requested by":"Jo","For":"Maya","Request":"T-1042"},
+      "What happens next","We’ll confirm the laptop with you, check its backup software and ask before installing anything."),
+    ai:view("Match the request", "The contact and account match a single agreement. The intake rule can open the ticket and acknowledge it. The laptop still needs a confirmed identity.",
+      {"Delegated by":"Sam","Sources":"call_82 · alder.onboarding@3","Allowed":"Draft a checklist and request pairing"},
+      "Unconfirmed","The caller mentioned a new laptop. Do not infer an enrollment from a similar device name.")
+  },
+  paired: {
+    time:"09:02", label:"Laptop paired",
+    tech:view("Laptop identity confirmed", "Jo pairs the pending asset. The device reports its management settings and confirms the existing backup profile.",
+      {"Asset":"AS-042 · Maya","Enrollment":"enr_17","Profile":"Managed maintenance"},
+      "Next check","Read the approved software inventory field. Remote access and build sharing remain off."),
+    customer:view("Your laptop is connected", "Jo confirmed Maya’s laptop for Alder Studio. The device can report approved software details and perform maintenance with permission.",
+      {"Laptop":"AS-042","Remote access":"Off","Shared builds":"Off"},
+      "Your controls","You can pause management or disconnect the laptop from its local status menu."),
+    ai:view("Bind the right device", "Pairing confirms the account, asset and enrollment. The local profile allows a scoped inventory request.",
+      {"Asset":"AS-042","Source":"Pairing receipt for enr_17","Permitted query":"inventory.software.read@1"},
+      "Scope","Read the presence and version of Studio Backup. No file contents or remote session are needed.")
+  },
+  plan: {
+    time:"09:05", label:"Plan prepared",
+    tech:view("Review one change and two checks", "Inventory at 09:04 shows Studio Backup is missing. Install the approved release, read its version, then confirm a fresh backup under the existing profile.",
+      {"Plan":"P-72 · revision 1","Release":"Studio Backup 4.2.1","Limit":"$40 labor · no reboot"},
+      "Waiting on Jo","The review applies to AS-042 only. A package change or higher price cap requires a fresh decision."),
+    customer:view("May we install Studio Backup?", "The backup app is missing. Sam would like to install version 4.2.1 on Maya’s laptop, then check that the first backup finishes.",
+      {"Laptop":"AS-042","Labor limit":"$40.00","Interruption":"None expected · no restart"},
+      "Approval requested","Jo can approve or decline this one change. The request expires at 09:30 UTC."),
+    ai:view("Propose a bounded plan", "The approved checklist requires a successful first backup. The missing package is supported by a fresh inventory observation.",
+      {"Source":"obs_31 · 09:04 UTC","Proposal":"P-72 · revision 1","Evidence needed":"Version match and new backup receipt"},
+      "Authority limit","Submit for review. The assistant cannot approve the plan or run the installer.")
+  },
+  yes: {
+    time:"09:06", label:"Change approved",
+    tech:view("Jo approved revision 1", "Approval covers one install and two checks. The device must confirm its identity, enabled profile and current software state before starting.",
+      {"Decision":"P-72 · revision 1","Expires":"09:30 UTC","Labor limit":"$40.00"},
+      "Preflight","Stop if the laptop was re-enrolled, access changed, or the approved inventory observation expired."),
+    customer:view("Jo approved the setup", "Sam can install Studio Backup and check the first result on this laptop.",
+      {"Approved by":"Jo","Valid until":"09:30 UTC","Labor limit":"$40.00"},
+      "What you control","You can withdraw permission for remaining work. Any change already made will be listed on the ticket."),
+    ai:view("Approval recorded", "The decision belongs to Jo. The dispatcher and device will independently check the current grants.",
+      {"Source":"Decision for P-72 · revision 1","Target":"AS-042 · enr_17","Allowed":"Read progress"},
+      "Next evidence","Wait for the install receipt and version readback before suggesting that the software is installed.")
+  },
+  installed: {
+    time:"09:09", label:"Version checked",
+    tech:view("Installed version matches", "The installer finished at 09:08. A separate inventory read confirms the approved version. The first scheduled backup is still pending.",
+      {"Software":"Studio Backup 4.2.1","Evidence":"ev_81 · ev_82","Target":"AS-042 · enr_17"},
+      "Keep the ticket open","A previous backup or a successful installer cannot establish that the new setup works."),
+    customer:view("The app is installed", "Sam confirmed version 4.2.1 on Maya’s laptop. We’re waiting for a backup to finish.",
+      {"Laptop":"AS-042","Software":"Studio Backup","Backup":"Waiting for result"},
+      "What happens next","We’ll update you after the backup check. You don’t need to do anything right now."),
+    ai:view("One outcome remains open", "The installation receipt and version readback agree. The first backup has no result yet.",
+      {"Citations":"ev_81 · ev_82","Verified":"Studio Backup 4.2.1","Unknown":"First backup result"},
+      "Next check","Read only the status of the approved backup profile. Require a run started after installation.")
+  },
+  checked: {
+    time:"09:16", label:"Backup verified",
+    tech:view("First backup confirmed", "The scheduled job began after installation and finished successfully on the paired laptop. The two technical requirements are now met.",
+      {"Run":"09:10–09:16 UTC","Profile":"alder.standard@2","Evidence":"ev_83 · enr_17"},
+      "Ready for review","Confirm the customer summary and labor entry. A restore test would require a separate request."),
+    customer:view("The first backup succeeded", "Maya’s laptop completed its first backup at 09:16 UTC. The setup checks passed.",
+      {"Laptop":"AS-042","Backup started":"09:10 UTC","Backup finished":"09:16 UTC"},
+      "Scope of this check","We confirmed completion of the backup. We haven’t tested restoring from it."),
+    ai:view("Both checks have evidence", "The new backup belongs to the correct profile and enrollment. Its start time follows installation.",
+      {"Version":"ev_82 · 4.2.1","Backup":"ev_83 · succeeded","Allowed":"Draft a summary for review"},
+      "Claim boundary","The evidence supports a completed backup. It does not establish recoverability.")
+  },
+  closed: {
+    time:"09:18", label:"Ticket resolved",
+    tech:view("Ready for handoff", "Sam confirmed the installation and first backup. The account history now links both results to Maya’s laptop.",
+      {"Device":"AS-042 · Studio Backup 4.2.1","Labor":"18 minutes at $120 per hour","Draft charge":"$36.00 · awaiting billing review"},
+      "Customer update","Maya’s laptop is set up. Its first backup completed successfully at 09:16 UTC."),
+    customer:view("Maya’s laptop is ready", "Studio Backup was installed and its first backup completed successfully. You can reopen this request if you need help.",
+      {"Laptop":"AS-042","Backup confirmed":"09:16 UTC","Technician":"Sam"},
+      "Setup complete","You’ll find this update in your service history. No payment has been taken."),
+    ai:view("Update the device history", "The closeout rule accepts both observations. Keep the facts attached to this enrollment and propose a checklist clarification for review.",
+      {"Version source":"ev_82 · 4.2.1","Backup source":"ev_83 · succeeded","Allowed":"Propose a wiki revision"},
+      "Suggested wording","Confirm the first successful backup after installation. Record the time separately from the version check.")
+  },
+  no: {
+    time:"09:06", label:"Approval declined", stop:true,
+    tech:view("No change authorized", "Jo declined revision 1. The dispatcher did not send a device job. Keep the request open for a different arrangement.",
+      {"Plan":"P-72 · declined","Device change":"None","Automatic charge":"None"},
+      "Next action","Ask Jo how to proceed. Do not retry the declined revision."),
+    customer:view("The installation was declined", "Jo declined the proposed setup. We haven’t installed anything on the laptop.",
+      {"Laptop":"AS-042","Status":"Waiting for your direction","Change":"None"},
+      "What happens next","Sam can discuss another option or close the request with you."),
+    ai:view("Stop at the refusal", "Jo’s decision prevents dispatch. Preserve the original proposal and refusal in the history.",
+      {"Source":"Decision for P-72 · revision 1","Run":"None","Allowed":"Draft a follow-up question"},
+      "Do not retry","A refusal cannot be converted into an approval by rewriting the same plan.")
+  },
+  mismatch: {
+    time:"09:07", label:"Identity mismatch", stop:true,
+    tech:view("Device identity changed", "The enrollment presented during preflight differs from the approved target. The laptop name matches, but the install is blocked.",
+      {"Expected":"enr_17","Presented":"enr_18","Device change":"None"},
+      "Pairing review required","Confirm ownership with Jo before issuing a new revision. No automatic charge was created."),
+    customer:view("Please confirm the laptop", "We paused before installation because the device connection changed. We need to confirm that we have the right laptop.",
+      {"Laptop":"AS-042","Installation":"Paused before starting","Contact":"Sam"},
+      "What happens next","Sam will help you confirm the device. The earlier approval cannot be reused."),
+    ai:view("Target binding failed", "The preflight result invalidates the plan’s enrollment binding. Device names cannot establish identity.",
+      {"Approved":"enr_17","Preflight":"enr_18","Allowed":"Request a pairing review"},
+      "Hard stop","Do not substitute a target. Wait for verified pairing and a new decision.")
+  },
+  failed: {
+    time:"09:16", label:"Backup failed", stop:true,
+    tech:view("Setup needs follow-up", "The installation and version check passed. The first scheduled backup failed. Preserve the installed version and keep the request open.",
+      {"Software":"Studio Backup 4.2.1 · verified","Backup":"ev_83 · failed","Automatic charge":"None"},
+      "Next action","Review the permitted backup status with Sam. Any repair outside this plan needs its own approval."),
+    customer:view("The backup needs attention", "Studio Backup is installed, but the first backup didn’t finish successfully. Your request is still open.",
+      {"Laptop":"AS-042","Installation":"Complete","Backup":"Failed at 09:16 UTC"},
+      "What happens next","Sam will check the result and contact you before making further changes."),
+    ai:view("Keep the results separate", "The version check passed and the backup failed. Report both outcomes and leave the cause open.",
+      {"Version source":"ev_82 · 4.2.1","Backup source":"ev_83 · failed","Allowed":"Propose a diagnostic check"},
+      "Do not close","No success notice, automatic repair, or automatic billing intent. A new change requires its own review.")
+  }
+};
+const start = ["intake","paired","plan"];
+const cases = {
+  verified: [...start,"yes","installed","checked","closed"],
+  declined: [...start,"no"],
+  changed: [...start,"yes","mismatch"],
+  failed: [...start,"yes","installed","failed"]
+};
+const statuses = {
+  plan:["Awaiting approval","hold"],
+  checked:["In review","hold"],
+  closed:["Resolved","done"],
+  no:["Waiting","hold"],
+  mismatch:["Blocked","hold"],
+  failed:["Needs attention","fail"]
+};
+const el = id => document.getElementById(id);
+const views = document.querySelectorAll("[data-view]");
+let audience = "tech";
+let steps = cases.verified;
+let index = steps.length - 1;
+
+function timeline() {
+  el("events").replaceChildren();
+  el("eventPicker").replaceChildren();
+  steps.forEach((key,i) => {
+    const entry = events[key];
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = '<span aria-hidden="true" class="node">' +
+      (entry.stop ? '!' : '<svg><use href="#tick"/></svg>') +
+      '</span><span></span><time></time>';
+    button.children[1].textContent = entry.label;
+    button.lastElementChild.textContent = entry.time;
+    button.addEventListener("click", () => show(i));
+    li.append(button);
+    el("events").append(li);
+    el("eventPicker").add(new Option(entry.time+" · "+entry.label, String(i)));
+  });
+}
+function show(i) {
+  index = i;
+  const key = steps[index];
+  const entry = events[key];
+  const info = entry[audience];
+  const [status,kind] = statuses[key] || ["In progress","active"];
+  el("badge").textContent = status;
+  el("badge").dataset.kind = kind;
+  views.forEach(b => b.setAttribute("aria-pressed",String(b.dataset.view===audience)));
+  el("events").querySelectorAll("button").forEach((b,n) => {
+    if (n===i) b.setAttribute("aria-current","step");
+    else b.removeAttribute("aria-current");
+  });
+  el("eventPicker").value = String(i);
+  el("moment").textContent = entry.time+" UTC · "+entry.label;
+  el("headline").textContent = info.title;
+  el("desc").textContent = info.text;
+  el("facts").replaceChildren();
+  for (const [name,value] of Object.entries(info.facts)) {
+    const row = document.createElement("div");
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    dt.textContent = name;
+    dd.textContent = value;
+    row.append(dt,dd);
+    el("facts").append(row);
+  }
+  el("noteTitle").textContent = info.heading;
+  el("note").textContent = info.note;
+  el("count").textContent = "Step "+(i+1)+" of "+steps.length;
+  el("back").disabled = i===0;
+  el("nextLabel").textContent = i===steps.length-1 ? "Replay" : "Next step";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && el("story").animate) {
+    el("story").animate([{opacity:0.4,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0)"}],
+      {duration:155,easing:"ease-out"});
+  }
+}
+views.forEach(b => b.addEventListener("click", () => {
+  audience = b.dataset.view;
+  show(index);
+}));
+el("scenario").addEventListener("change", e => {
+  steps = cases[e.target.value];
+  timeline();
+  show(steps.length-1);
+});
+el("eventPicker").addEventListener("change", e => show(Number(e.target.value)));
+el("back").addEventListener("click", () => show(Math.max(0,index-1)));
+el("next").addEventListener("click", () => show((index+1)%steps.length));
+timeline();
+show(index);
+</script>
+</body>
+</html>
